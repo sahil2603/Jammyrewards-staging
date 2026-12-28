@@ -56,6 +56,8 @@
     var url = typeof input === 'string' ? input : (input && input.url) || String(input), u;
     try{ u = new URL(url, location.href); }catch(e){ return real.apply(this, arguments); }
     if(u.host !== HOST) return real.apply(this, arguments);
+    /* preview the new cash-out numbers before the new worker is live */
+    if(u.pathname === '/api/guide-info') return real.apply(this, arguments).then(function(r){ return r.json(); }).then(function(j){ j.redeem_min_crypto = 5000; j.redeem_month_cap = 5000; return new Response(JSON.stringify(j), { headers: { 'Content-Type':'application/json' } }); });
     var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
     var h = new Headers((init && init.headers) || (input && typeof input !== 'string' && input.headers) || {});
     var authed = !!h.get('Authorization'), r = role === 'admin' && h.get('X-JR-As-Mod') === '1' ? 'mod' : role, p = u.pathname;
