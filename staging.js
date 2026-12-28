@@ -44,7 +44,10 @@
     if(path === '/api/booth' && q.get('user')) key = 'user:' + path;
     else if(r === 'mod' && D['mod:' + path]) key = 'mod:' + path;
     o = D[key]; if(o === undefined) return undefined;
-    return fresh(o, booth ? 6048e5 : 864e5);
+    o = fresh(o, booth ? 6048e5 : 864e5);
+    if(path === '/api/profile') o = Object.assign({}, o, { user: sample('/api/me', q, r).user });
+    if(path === '/api/games/state') o = Object.assign({}, o, { username: USERS[r].username, balance: USERS[r].coin_balance, is_admin: USERS[r].is_admin });
+    return o;
   }
   var STAFF = /^\/api\/(admin|booth)(\/|$)/, ADMIN_ONLY = /^\/api\/(booth\/team|admin\/(bot-settings|maintenance|vault|audit-log|mod-budget-set))$/;
 
